@@ -1,0 +1,30 @@
+/* The layer itself has no box, so it never sits over the HUD; its parts sit on the viewport. */
+.ga-tutorial { display: contents; pointer-events: none; }
+.ga-tutorial > * { position: fixed; z-index: 9; }
+.ga-tutorial__goal, .ga-tutorial__prompt, .ga-tutorial__confirmed {
+  position: fixed; margin: 0; inline-size: max-content;
+  max-inline-size: min(18rem, calc(100vw - 16px));
+  overflow-wrap: anywhere;
+}
+.ga-tutorial__goal { display: none; }
+.ga-tutorial__controls { position: fixed; inset: var(--tutorial-top) var(--safe) auto auto; }
+.ga-tutorial__toggle { pointer-events: auto; }
+.ga-tutorial__spot {
+  position: fixed; border-radius: var(--ga-radius-action);
+  outline: var(--ga-border) solid var(--ga-on-accent);
+  box-shadow: 0 0 0 3px var(--ga-accent);
+}
+.ga-tutorial__cue {
+  position: absolute; inset-block-start: calc(50% - .55rem);
+  inset-inline-start: calc(100% + 3px); inline-size: 1.15rem; block-size: 1.15rem;
+  background: var(--ga-on-accent); filter: drop-shadow(0 0 2px var(--ga-ink));
+  clip-path: polygon(0 50%, 65% 0, 65% 32%, 100% 32%, 100% 68%, 65% 68%, 65% 100%);
+  animation: point var(--ga-idle) ease-in-out infinite alternate;
+}
+.ga-tutorial__cue[data-side="left"] { inset-inline-start: auto; inset-inline-end: calc(100% + 3px); scale: -1 1; }
+@keyframes point { to { translate: 4px 0; } }
+.ga-tutorial__live { position: fixed; inset: 0 auto auto 0; inline-size: 1px; block-size: 1px; clip-path: inset(50%); }
+body:has(#menu:not([hidden])) .ga-tutorial,
+body:has(#guide-dialog:not([hidden])) .ga-tutorial,
+body:has(#end:not([hidden])) .ga-tutorial { visibility: hidden; }
+.past-tutorial :is(.ga-tutorial__confirmed,.ga-tutorial__controls) { visibility: hidden; }

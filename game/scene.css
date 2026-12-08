@@ -1,0 +1,115 @@
+/* 예측 관측소 layout: the canvas is the whole logbook page (paper, chart, drifting weather doodles).
+   The HUD floats over it in translucent panels so the page stays the world. Pack tokens only. */
+#stage.observatory { background: var(--ga-surface); color: var(--ga-ink); }
+#stage > #plot { z-index: 0; pointer-events: auto; touch-action: none; cursor: grab; }
+.hud {
+  position: relative; z-index: 1; height: 100%; box-sizing: border-box;
+  display: grid; grid-template-rows: auto auto minmax(0, 1fr); gap: var(--ga-space-sm);
+  padding: var(--safe); pointer-events: none;
+}
+.hud :is(button, .panel, #settings, #stats) { pointer-events: auto; }
+
+#stage.observatory #mast { position: static; display: flex; justify-content: space-between; align-items: flex-start; gap: var(--ga-space-md); }
+#mast h1 { font-size: var(--ga-type-fluid-title); line-height: 1.1; }
+#subtitle { margin: 0; font-size: var(--ga-type-readable); font-style: italic; }
+.goal { margin: 0; font-size: var(--ga-type-readable); }
+#settings { display: flex; gap: var(--ga-space-xs); flex-wrap: wrap; justify-content: flex-end; }
+#settings .setting { min-height: 44px; font-size: var(--ga-type-readable); }
+
+#stats { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ga-space-sm); margin: 0; font-size: var(--ga-type-readable); }
+.total { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ga-space-xs); }
+#meter-label { font-weight: var(--ga-weight); }
+#meter .bar { position: relative; width: clamp(140px, 16vw, 260px); height: 14px; border: var(--ga-border) solid var(--ga-ink); background: var(--ga-surface); }
+#meter .bar > div { position: absolute; inset: 0 auto 0 0; width: var(--fill, 0%); background: var(--ga-success); transition: width var(--ga-action) var(--ga-ease); }
+#meter .bar > i { position: absolute; top: -5px; bottom: -5px; left: var(--target, 60%); width: 2px; background: var(--ga-accent); }
+#meter[data-ga-level="caution"] .bar > div { background: var(--ga-accent); }
+#meter[data-ga-level="danger"] .bar > div { background: var(--ga-danger); }
+.meter-warning { color: var(--ga-danger); font-weight: var(--ga-weight); }
+.steps { display: flex; gap: var(--ga-space-xs); margin: 0; padding: 0; list-style: none; }
+.steps li { padding: var(--ga-space-xs) var(--ga-space-sm); border: var(--ga-border) solid var(--ga-ink); font-size: var(--ga-type-readable); opacity: .6; }
+.steps li[data-state="now"] { opacity: 1; background: var(--ga-ink); color: var(--ga-surface); }
+.steps li[data-state="done"] { opacity: .85; text-decoration: line-through; }
+
+.workbench { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(320px, 1fr); gap: var(--ga-space-md); min-height: 0; }
+/* The chart card itself is painted on the canvas; this box only reserves its place and carries the labels. */
+.plot-card { margin: 0; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; min-height: 0; padding: var(--ga-space-sm); pointer-events: none; }
+.plot-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--ga-space-xs); align-items: baseline; }
+.plot-head strong { font-size: var(--ga-type-label); }
+/* The canvas paints the caption text in these slots. */
+.plot-head > *, #axis-note { visibility: hidden; }
+/* The result card replaces the side panel, so nothing reads through it. */
+#stage:is([data-status="won"],[data-status="lost"]) :is(.panel, .plot-head, #axis-note) { visibility: hidden; }
+#legend { font-size: var(--ga-type-readable); }
+.plot-area { min-height: 280px; }
+.axis-note { margin: 0; font-size: var(--ga-type-readable); font-variant-numeric: tabular-nums; }
+
+.panel { display: flex; flex-direction: column; gap: var(--ga-space-sm); min-height: 0; overflow: auto; padding-bottom: var(--ga-space-xl); }
+.coach, .score-card, .receipt {
+  margin: 0; border: var(--ga-border) solid var(--ga-ink);
+  background: color-mix(in srgb, var(--ga-surface) 45%, transparent);
+}
+.coach { position: relative; padding: var(--ga-space-sm) var(--ga-space-md); border-left: 5px solid var(--ga-accent); font-size: var(--ga-type-readable); line-height: 1.45; }
+.scores { display: grid; grid-template-columns: 1fr 1fr; gap: var(--ga-space-sm); }
+.score-card { display: grid; gap: var(--ga-space-xs); padding: var(--ga-space-sm); }
+.score-card span, .score-card small { font-size: var(--ga-type-readable); }
+.score-card strong { font-size: var(--ga-type-title); line-height: 1.1; font-variant-numeric: tabular-nums; }
+.score-card[data-tone="success"] { border-color: var(--ga-success); box-shadow: inset 0 0 0 2px var(--ga-success); }
+.score-card[data-tone="danger"] { border-color: var(--ga-danger); box-shadow: inset 0 0 0 2px var(--ga-danger); }
+.score-card[data-tone="success"] small { color: var(--ga-success); font-weight: var(--ga-weight); }
+.score-card[data-tone="danger"] small { color: var(--ga-danger); font-weight: var(--ga-weight); }
+.score-card.test[data-state="hidden"] { border-style: dashed; }
+.score-card.test[data-state="hidden"] strong { opacity: .55; }
+.score-card.test[data-state="shown"] { animation: stamp var(--ga-action) var(--ga-ease); }
+@keyframes stamp { from { transform: scale(1.08) rotate(-1.5deg); } to { transform: none; } }
+
+.receipt { padding: var(--ga-space-sm) var(--ga-space-md); }
+.receipt h2 { font-size: var(--ga-type-readable); margin: 0; }
+.receipt p { font-size: var(--ga-type-readable); line-height: 1.4; margin: 0; }
+.receipt[data-tone="success"] { border-left: 5px solid var(--ga-success); }
+.receipt[data-tone="danger"] { border-left: 5px solid var(--ga-danger); }
+
+.controls { display: grid; grid-template-columns: 1fr 1fr; gap: var(--ga-space-xs); }
+.controls .control { min-height: 48px; font-size: var(--ga-type-readable); }
+.controls .model, .controls .idle { grid-column: 1 / -1; border-style: dashed; }
+.controls [data-primary] { grid-column: 1 / -1; min-height: 54px; font-size: var(--ga-type-label);
+  background: var(--ga-accent); color: var(--ga-on-accent); border-color: var(--ga-ink); }
+[data-model="curve"] .controls .model { background: var(--ga-danger); color: var(--ga-on-accent); border-style: solid; }
+.keys, .moves-left { grid-column: 1 / -1; margin: 0; font-size: var(--ga-type-readable); }
+.controls button { display: flex; flex-direction: column; align-items: center; gap: var(--ga-space-xs); }
+.controls .preview, .controls .claim, .controls .limit { font-size: var(--ga-type-readable); font-variant-numeric: tabular-nums; opacity: .85; }
+.controls .limit { font-weight: var(--ga-weight); }
+
+/* Dialogs stay nearly opaque for reading but let the page show at the edges. */
+#end, #menu, #guide-dialog { background: color-mix(in srgb, var(--ga-surface) 94%, transparent); border: var(--ga-border) solid var(--ga-ink); box-shadow: var(--ga-shadow); padding: var(--ga-space-md); }
+#end { width: min(620px, calc(100% - 34px)); }
+.record { width: 100%; border-collapse: collapse; margin: var(--ga-space-sm) 0; font-variant-numeric: tabular-nums; }
+.record th, .record td { border-bottom: var(--ga-border) solid var(--ga-mid); padding: var(--ga-space-xs) var(--ga-space-sm); text-align: center; font-size: var(--ga-type-readable); }
+.record th { border-bottom-color: var(--ga-ink); }
+.record tr[data-overfit="true"] td { color: var(--ga-danger); font-weight: var(--ga-weight); }
+.lesson { font-size: var(--ga-type-readable); line-height: 1.45; }
+[data-ga-cause] { font-size: var(--ga-type-readable); }
+
+/* The tutorial's hide-tips button waits at the bottom right, clear of the panels' text. */
+.ga-tutorial__controls { inset: auto var(--safe) var(--safe) auto; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; animation: none !important; }
+}
+@media (max-width: 900px) {
+  .workbench { grid-template-columns: 1fr; }
+  .plot-area { min-height: 300px; }
+}
+
+/* During play the kernel shows no panel, so its full-screen layer collapses and never sits over the HUD. */
+html[data-ga-state="playing"] [data-ga-flow-controls] { inset: auto; width: 0; height: 0; }
+html[data-ga-state="playing"] [data-ga-flow-controls]::before { display: none; }
+
+/* Guide: each button name beside the idea it changes. */
+#guide-dialog { width: min(560px, calc(100% - 34px)); text-align: start; }
+#guide-dialog h2, #guide-dialog button { text-align: center; }
+#guide-dialog button { display: block; margin-inline: auto; }
+.guide-list { display: grid; grid-template-columns: max-content 1fr; gap: var(--ga-space-xs) var(--ga-space-sm); margin: 0 0 var(--ga-space-md); font-size: var(--ga-type-readable); }
+.guide-list dt { font-weight: var(--ga-weight); }
+.guide-list dd { margin: 0; }
+.coach[data-concept="on"] { font-weight: var(--ga-weight); }
+.controls .control.lesson { outline: 3px dashed var(--ga-accent); outline-offset: 2px; }

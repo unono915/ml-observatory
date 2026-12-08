@@ -1,0 +1,531 @@
+{
+  "id": "ml-observatory",
+  "title": "예측 관측소",
+  "version": "0.1.0",
+  "claims": {
+    "knowledge": true,
+    "agents": true
+  },
+  "platforms": [
+    "desktop"
+  ],
+  "i18n": {
+    "locales": [
+      "ko",
+      "en"
+    ],
+    "default": "ko"
+  },
+  "pipeline": 2,
+  "template": "forecast-duel",
+  "genre": "Daily forecasting duel (model fitting under noise)",
+  "engine": "plain",
+  "entry": "game/index.html",
+  "domain": "Supervised learning on observatory data: simple linear regression scored by mean squared error, linear binary classification scored by accuracy, and a training-day / new-day split that exposes overfitting",
+  "knowledgeGoal": "Fit a line that lowers mean squared error and a decision boundary that raises accuracy on training days, and prefer the model that still scores well on unseen new days over one that memorizes the training days.",
+  "minutes": 6,
+  "viewport": {
+    "width": 1280,
+    "height": 800
+  },
+  "look": {
+    "style": "ink-wash",
+    "dimension": "2.5d",
+    "stylisation": "Dry ink strokes on fibrous paper.",
+    "camera": "Flat logbook page: a ruled plot on the left and the forecast desk on the right.",
+    "palette": [
+      "#e3d0a6",
+      "#f5e6c5",
+      "#2e3532",
+      "#9e3b2b",
+      "#ffffff",
+      "#9e3b2b",
+      "#50654c",
+      "#798d7a",
+      "#353d35",
+      "#d9c296"
+    ],
+    "conceit": "An apprentice forecaster’s observation logbook"
+  },
+  "catalogue": {
+    "setting": "weather-observatory",
+    "era": "present",
+    "coreVerb": "fit-model",
+    "layout": "logbook-plot-desk",
+    "paletteFamily": "ink-and-paper"
+  },
+  "art": {
+    "line": "code",
+    "staging": {
+      "grounding": "not-applicable",
+      "reason": "The world is a flat chart of data points and a fitted line; nothing stands on a ground plane."
+    }
+  },
+  "style": {
+    "source": "builtin",
+    "pack": "ink-and-paper"
+  },
+  "firstlook": {
+    "ko": {
+      "about": [
+        "예측 관측소",
+        "AI 예보관 일지"
+      ],
+      "goal": [
+        "새 날 예측 240점 모으기"
+      ],
+      "firstAction": [
+        "‘기울기 ↑’로 선 세우기",
+        "기울기 ↑"
+      ],
+      "confirmed": [
+        "훈련 오차가 줄었어요!"
+      ],
+      "nextAction": [
+        "‘절편 ↓’로 선 내리기",
+        "절편 ↓"
+      ]
+    },
+    "en": {
+      "about": [
+        "Forecast Observatory",
+        "AI forecaster's log"
+      ],
+      "goal": [
+        "Earn 240 points on new days"
+      ],
+      "firstAction": [
+        "Press Slope ↑ to tilt the line",
+        "Slope ↑"
+      ],
+      "confirmed": [
+        "Training error dropped!"
+      ],
+      "nextAction": [
+        "Press Intercept ↓ to lower it",
+        "Intercept ↓"
+      ]
+    }
+  },
+  "onboarding": {
+    "firstAction": "slope-up"
+  },
+  "perf": {
+    "seed": 1,
+    "actions": [
+      "slope-up",
+      "icept-down",
+      "commit"
+    ]
+  },
+  "anim": {
+    "cases": [
+      {
+        "id": "opening-slope-up",
+        "seed": 1,
+        "prefix": [],
+        "action": "slope-up"
+      },
+      {
+        "id": "opening-slope-down",
+        "seed": 1,
+        "prefix": [],
+        "action": "slope-down"
+      },
+      {
+        "id": "opening-icept-up",
+        "seed": 1,
+        "prefix": [
+          "slope-up"
+        ],
+        "action": "icept-up"
+      },
+      {
+        "id": "opening-icept-down",
+        "seed": 1,
+        "prefix": [
+          "slope-up"
+        ],
+        "action": "icept-down"
+      },
+      {
+        "id": "opening-commit",
+        "seed": 1,
+        "prefix": [
+          "slope-up",
+          "icept-down"
+        ],
+        "action": "commit"
+      },
+      {
+        "id": "reveal-next",
+        "seed": 1,
+        "prefix": [
+          "slope-up",
+          "icept-down",
+          "commit"
+        ],
+        "action": "next"
+      },
+      {
+        "id": "r2-toggle-model",
+        "seed": 1,
+        "prefix": [
+          "slope-up",
+          "icept-down",
+          "commit",
+          "next"
+        ],
+        "action": "toggle-model"
+      },
+      {
+        "id": "classify-turn-left",
+        "seed": 1,
+        "prefix": [
+          "slope-up",
+          "icept-down",
+          "commit",
+          "next",
+          "commit",
+          "next"
+        ],
+        "action": "turn-left"
+      },
+      {
+        "id": "classify-turn-right",
+        "seed": 1,
+        "prefix": [
+          "slope-up",
+          "icept-down",
+          "commit",
+          "next",
+          "commit",
+          "next"
+        ],
+        "action": "turn-right"
+      },
+      {
+        "id": "classify-shift-in",
+        "seed": 1,
+        "prefix": [
+          "slope-up",
+          "icept-down",
+          "commit",
+          "next",
+          "commit",
+          "next"
+        ],
+        "action": "shift-in"
+      },
+      {
+        "id": "classify-shift-out",
+        "seed": 1,
+        "prefix": [
+          "slope-up",
+          "icept-down",
+          "commit",
+          "next",
+          "commit",
+          "next"
+        ],
+        "action": "shift-out"
+      },
+      {
+        "id": "classify-toggle-model",
+        "seed": 1,
+        "prefix": [
+          "slope-up",
+          "icept-down",
+          "commit",
+          "next",
+          "commit",
+          "next"
+        ],
+        "action": "toggle-model"
+      },
+      {
+        "id": "classify-commit",
+        "seed": 1,
+        "prefix": [
+          "slope-up",
+          "icept-down",
+          "commit",
+          "next",
+          "commit",
+          "next"
+        ],
+        "action": "commit"
+      },
+      {
+        "id": "regression-slope-up",
+        "seed": 1,
+        "prefix": [
+          "slope-up",
+          "icept-down",
+          "commit",
+          "next"
+        ],
+        "action": "slope-up"
+      },
+      {
+        "id": "regression-slope-down",
+        "seed": 1,
+        "prefix": [
+          "slope-up",
+          "icept-down",
+          "commit",
+          "next"
+        ],
+        "action": "slope-down"
+      },
+      {
+        "id": "regression-icept-up",
+        "seed": 1,
+        "prefix": [
+          "slope-up",
+          "icept-down",
+          "commit",
+          "next"
+        ],
+        "action": "icept-up"
+      },
+      {
+        "id": "regression-icept-down",
+        "seed": 1,
+        "prefix": [
+          "slope-up",
+          "icept-down",
+          "commit",
+          "next"
+        ],
+        "action": "icept-down"
+      },
+      {
+        "id": "classify-next",
+        "seed": 1,
+        "prefix": [
+          "slope-up",
+          "icept-down",
+          "commit",
+          "next",
+          "commit",
+          "next",
+          "commit"
+        ],
+        "action": "next"
+      }
+    ]
+  },
+  "shots": {
+    "seeds": [
+      1,
+      7
+    ],
+    "visits": [
+      {
+        "kind": "phase",
+        "id": "regression",
+        "seed": 1
+      },
+      {
+        "kind": "phase",
+        "id": "classification",
+        "seed": 1
+      }
+    ]
+  },
+  "playtest": {
+    "episodes": 24,
+    "randomEpisodes": 40,
+    "idleEpisodes": 6,
+    "maxSteps": 220,
+    "minWinSteps": 8,
+    "rollouts": 4,
+    "rolloutDepth": 4
+  },
+  "baselines": {
+    "informed": "agents/informed.mjs",
+    "memorizer": "agents/memorizer.mjs"
+  },
+  "env": {
+    "version": 1,
+    "observationSpace": {
+      "type": "object",
+      "properties": {
+        "round": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "rounds": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "stage": {
+          "enum": [
+            "regression",
+            "classification"
+          ]
+        },
+        "phase": {
+          "enum": [
+            "tune",
+            "reveal"
+          ]
+        },
+        "tier": {
+          "enum": [
+            1,
+            2,
+            3,
+            4
+          ]
+        },
+        "total": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "target": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "model": {
+          "enum": [
+            "line",
+            "curve"
+          ]
+        },
+        "train": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 2,
+            "maxItems": 3
+          }
+        },
+        "trainScore": {
+          "type": "number"
+        },
+        "slope": {
+          "type": "number"
+        },
+        "intercept": {
+          "type": "number"
+        },
+        "angle": {
+          "type": "number"
+        },
+        "offset": {
+          "type": "number"
+        },
+        "test": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            },
+            "minItems": 2,
+            "maxItems": 3
+          }
+        },
+        "testScore": {
+          "type": "number",
+          "minimum": -1
+        },
+        "roundScore": {
+          "type": "integer",
+          "minimum": -1,
+          "maximum": 100
+        }
+      },
+      "required": [
+        "round",
+        "rounds",
+        "stage",
+        "phase",
+        "tier",
+        "total",
+        "target",
+        "model",
+        "train",
+        "trainScore",
+        "slope",
+        "intercept",
+        "angle",
+        "offset",
+        "test",
+        "testScore",
+        "roundScore"
+      ]
+    },
+    "actionSpace": {
+      "slope-up": {},
+      "slope-down": {},
+      "icept-up": {},
+      "icept-down": {},
+      "turn-left": {},
+      "turn-right": {},
+      "shift-in": {},
+      "shift-out": {},
+      "toggle-model": {},
+      "commit": {},
+      "next": {},
+      "wait": {}
+    },
+    "seats": {
+      "mode": "turn",
+      "ids": [
+        "player"
+      ]
+    },
+    "tasks": {
+      "difficulties": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "defaultDifficulty": 2,
+      "splits": {
+        "train": {
+          "from": 100000,
+          "to": 199999
+        },
+        "heldout": {
+          "from": 400000,
+          "to": 499999
+        },
+        "showcase": {
+          "from": 700000,
+          "to": 709999
+        }
+      }
+    },
+    "capabilities": [
+      {
+        "id": "generalizing-fit",
+        "description": "Fit a line that lowers mean squared error and a decision boundary that raises accuracy on training days, and prefer the model that still scores well on unseen new days over one that memorizes the training days.",
+        "eval": {
+          "split": "heldout",
+          "difficulties": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "metrics": [
+            "verified success",
+            "score",
+            "regressionScore",
+            "classificationScore",
+            "memorized"
+          ]
+        },
+        "leakCheck": "Change the hidden new-day points of the current and later rounds while holding the public training days, model parameters and legal actions fixed."
+      }
+    ]
+  }
+}

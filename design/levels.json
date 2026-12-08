@@ -1,0 +1,61 @@
+{
+  "version": 1,
+  "sessionMinutes": 6,
+  "beats": [
+    {
+      "id": "opening",
+      "kind": "teach",
+      "intendedDifficulty": 1,
+      "rules": [
+        "K1"
+      ],
+      "newConcepts": [
+        "Slope and intercept",
+        "Mean squared error"
+      ],
+      "goal": "Tilt and lower a line until the training-day error stops falling, then file the forecast."
+    },
+    {
+      "id": "regression",
+      "kind": "practise",
+      "intendedDifficulty": 1,
+      "rules": [
+        "K1",
+        "K3"
+      ],
+      "newConcepts": [
+        "Negative slope",
+        "Memorizing curve"
+      ],
+      "goal": "Fit a falling trend and compare the straight line with the memorizing curve on new days."
+    },
+    {
+      "id": "classification",
+      "kind": "practise",
+      "intendedDifficulty": 2,
+      "rules": [
+        "K2",
+        "K3"
+      ],
+      "newConcepts": [
+        "Decision boundary",
+        "Accuracy"
+      ],
+      "goal": "Turn and slide a boundary to separate rainy from clear days, judged on new days."
+    },
+    {
+      "id": "result",
+      "kind": "reflect",
+      "intendedDifficulty": 2,
+      "rules": [
+        "K1",
+        "K2",
+        "K3"
+      ],
+      "newConcepts": [
+        "Generalization"
+      ],
+      "goal": "Read the training versus new-day table and retry with fresh days."
+    }
+  ]
+}

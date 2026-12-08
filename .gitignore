@@ -1,0 +1,4 @@
+# Check runs regenerate these; only the summary report is kept.
+qa/shots/
+qa/subsets/
+node_modules/

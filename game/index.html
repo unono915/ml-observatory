@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>예측 관측소</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style-pack/entry.css" data-ga-style>
+  <link rel="stylesheet" href="shell.css">
+  <link rel="stylesheet" href="tutorial.css">
+  <link rel="stylesheet" href="scene.css">
+</head>
+<body>
+  <main data-ga-world data-ga-art-stage id="stage" class="observatory">
+    <canvas id="plot" role="img"></canvas>
+    <div class="hud">
+      <header id="mast">
+        <div class="heading">
+          <p id="subtitle" data-ga-copy="subtitle"></p>
+          <h1 data-ga-copy="title"></h1>
+          <p class="goal" data-ga-goal></p>
+        </div>
+        <div id="settings" data-ga-hud>
+          <button type="button" class="ga-button setting" data-ga-locale-switch id="locale"></button>
+          <button type="button" class="ga-button setting" id="sound" aria-pressed="false"></button>
+          <button type="button" class="ga-button setting" id="guide" aria-haspopup="dialog"></button>
+          <button type="button" class="ga-button setting" id="pause"></button>
+        </div>
+      </header>
+      <div id="stats" data-ga-hud="critical">
+        <div id="round" class="measure"></div>
+        <div id="meter" class="total" data-ga-meter="total" aria-describedby="round" data-ga-deadline="round" role="meter">
+          <span id="meter-label" class="measure" data-ga-meter-label></span>
+          <span id="total-label" class="measure"></span>
+          <div class="bar" aria-hidden="true"><div></div><i></i></div>
+          <span id="meter-warning" class="meter-warning" data-ga-warning hidden></span>
+        </div>
+        <ol id="steps" class="steps" aria-hidden="true"></ol>
+      </div>
+      <div class="workbench">
+        <figure class="plot-card">
+          <figcaption class="plot-head">
+            <strong id="plot-title"></strong>
+            <span id="legend"></span>
+          </figcaption>
+          <div id="plot-area" class="plot-area"></div>
+          <p id="axis-note" class="axis-note"></p>
+        </figure>
+        <section class="panel">
+          <p data-tutorial-avoid id="coach" class="coach ga-dialogue" data-ga-role="npc" aria-live="polite"></p>
+          <div data-tutorial-avoid class="scores">
+            <div id="train-card" class="score-card" data-ga-feedback>
+              <span id="train-label"></span>
+              <strong id="train-value"></strong>
+              <small id="train-hint"></small>
+            </div>
+            <div id="test-card" class="score-card test">
+              <span id="test-label"></span>
+              <strong id="test-value"></strong>
+              <small id="test-hint"></small>
+            </div>
+          </div>
+          <section id="reveal" class="receipt" aria-live="polite" aria-atomic="true" hidden>
+            <h2 id="reveal-title"></h2>
+            <p id="reveal-copy"></p>
+          </section>
+          <div id="controls" data-tutorial-avoid class="controls"></div>
+        </section>
+      </div>
+    </div>
+    <section id="end" class="ga-menu" role="dialog" aria-labelledby="result-title" hidden>
+      <div class="seal" aria-hidden="true"></div>
+      <h2 id="result-title"></h2>
+      <p data-ga-cause></p>
+      <table id="record" class="record"></table>
+      <p id="lesson" class="lesson"></p>
+      <button type="button" class="ga-button" data-primary data-ga-ui="restart" id="restart"></button>
+    </section>
+    <section id="guide-dialog" class="ga-menu guide" role="dialog" aria-labelledby="guide-title" hidden>
+      <h2 id="guide-title"></h2>
+      <dl id="guide-list" class="guide-list"></dl>
+      <button type="button" class="ga-button" data-primary id="guide-close"></button>
+    </section>
+    <section id="menu" class="ga-menu" role="dialog" aria-labelledby="pause-title" hidden>
+      <h2 id="pause-title"></h2>
+      <p id="keys-help" class="keys"></p>
+      <button type="button" class="ga-button" id="resume"></button>
+      <button type="button" class="ga-button" id="reset"></button>
+    </section>
+  </main>
+  <script src="guide-keys.js"></script>
+  <script src="ga-kernel.js"></script>
+  <script src="rules.js"></script>
+  <script type="module" src="shell.js"></script>
+</body>
+</html>

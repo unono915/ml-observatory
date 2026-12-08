@@ -1,0 +1,43 @@
+{
+  "version": 1,
+  "rules": [
+    {
+      "id": "K1",
+      "kind": "skill",
+      "sourceId": "gml-linear-regression-loss",
+      "section": "game/rules.js: lineAt, mse, settle (reg)",
+      "statement": "A line y = slope·x + intercept predicts a number. Its mean squared error is the average of the squared vertical gaps between each day's value and the line; changing slope or intercept toward the point cloud lowers it.",
+      "verification": "From the same seed, apply slope-up from a flat line on the rising dataset and compare the training MSE before and after; it must drop. Replay with slope-down and it must rise.",
+      "boundary": "simplified",
+      "boundaryNote": "Uses one input feature, synthetic noisy observatory data and fixed step sizes instead of gradient descent.",
+      "dependsOn": [],
+      "misconception": "Judging a line by how many points it touches instead of by the total squared gap."
+    },
+    {
+      "id": "K2",
+      "kind": "skill",
+      "sourceId": "gml-classification-accuracy",
+      "section": "game/rules.js: lineSide, accuracy, settle (cls)",
+      "statement": "A straight decision boundary over two features splits days into a predicted-rain side and a predicted-clear side. Accuracy is the share of days whose actual label matches their side.",
+      "verification": "From the same seed, rotate the boundary toward the rain cluster and compare training accuracy with the count of correctly sorted points; the two must agree exactly.",
+      "boundary": "simplified",
+      "boundaryNote": "Binary labels, two features scaled to a unit square, 10° rotation and fixed-width shifts; precision and recall are not shown.",
+      "dependsOn": [],
+      "misconception": "Believing a boundary that sorts every training point is always the best boundary."
+    },
+    {
+      "id": "K3",
+      "kind": "fact",
+      "sourceId": "gml-overfitting",
+      "section": "game/rules.js: curveAt, nearest, settle; split of train and test days",
+      "statement": "A model that memorizes the training days (a curve through every point, or copying the nearest training day) scores perfectly on them but usually worse on new days than a simple line. Scores are judged on the new days.",
+      "verification": "From the same seed, file the round once with the straight model and once after toggle-model; the memorizer has zero training error or 100% training accuracy but a lower new-day score.",
+      "boundary": "simplified",
+      "boundaryNote": "Overfitting is shown with Lagrange interpolation and 1-nearest-neighbour as stand-ins for over-complex models.",
+      "dependsOn": [
+        "K1"
+      ],
+      "misconception": "Higher training score always means a better model."
+    }
+  ]
+}

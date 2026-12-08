@@ -1,0 +1,148 @@
+{
+  "version": 1,
+  "frozen": true,
+  "userWords": "https://github.com/HKUDS/Game-Anything\n해당 스킬 global로 깔아줘. 그리고 인공지능 회귀 분류 예측에 대해 배우기 위해 활용해줘\n\n[clarify reply] (2026-12-08)\n1. 핵심 놀이 = 예측 관측소 (추천) — 매일 관측 데이터를 보고 선을 맞춰 내일 수치(회귀)와 비/맑음(분류)을 예측, 실제 결과로 점수. forecast-duel 템플릿.\n2. 대상 = 고등학생 수업용 (추천) — 수업에서 학생이 직접 플레이. 수식 최소, 그래프·직관 위주, 한국어 우선.\n3. 범위 = 한 판 5~8분 완성본 (추천) — 회귀→분류 두 단계 + 결과·재도전까지 되는 작은 완성 게임. 스타일 확인 후 바로 빌드.\n4. 스타일 = Ink & Paper (추천) — 관측 일지 같은 잉크·종이 느낌.",
+  "learningClaim": "고등학생이 직선의 기울기·절편을 맞추며 MSE가 줄어드는 감각, 결정경계를 옮기며 정확도가 바뀌는 감각, 그리고 훈련 날에만 맞춘 모델이 새 날에서 틀리는 과적합을 플레이로 체감한다.",
+  "requirements": [
+    {
+      "id": "R1",
+      "text": "Prediction observatory: each day the player reads observation data, fits a line to predict tomorrow's value (regression) and rain/clear (classification), and is scored by actual outcomes.",
+      "source": "user",
+      "quote": "핵심 놀이 = 예측 관측소 (추천) — 매일 관측 데이터를 보고 선을 맞춰 내일 수치(회귀)와 비/맑음(분류)을 예측, 실제 결과로 점수.",
+      "check": {
+        "kind": "play"
+      }
+    },
+    {
+      "id": "R2",
+      "text": "Built from the forecast-duel template.",
+      "source": "user",
+      "quote": "forecast-duel 템플릿.",
+      "check": {
+        "kind": "play"
+      }
+    },
+    {
+      "id": "R3",
+      "text": "For high school students in class: minimal formulas, graph and intuition first, Korean first.",
+      "source": "user",
+      "quote": "대상 = 고등학생 수업용 (추천) — 수업에서 학생이 직접 플레이. 수식 최소, 그래프·직관 위주, 한국어 우선.",
+      "check": {
+        "kind": "play"
+      }
+    },
+    {
+      "id": "R4",
+      "text": "One complete run in 5-8 minutes: regression stage, then classification stage, then a result screen and retry.",
+      "source": "user",
+      "quote": "한 판 5~8분 완성본 (추천) — 회귀→분류 두 단계 + 결과·재도전까지 되는 작은 완성 게임.",
+      "check": {
+        "kind": "play"
+      }
+    },
+    {
+      "id": "R5",
+      "text": "Ink & Paper style that reads like an observation logbook.",
+      "source": "user",
+      "quote": "스타일 = Ink & Paper (추천) — 관측 일지 같은 잉크·종이 느낌.",
+      "check": {
+        "kind": "visual"
+      }
+    },
+    {
+      "id": "R6",
+      "text": "Regression stage: the player adjusts the slope and intercept of a line; the score is the mean squared error (MSE) computed from the real data points.",
+      "source": "domain",
+      "check": {
+        "kind": "play"
+      }
+    },
+    {
+      "id": "R7",
+      "text": "Classification stage: the player moves a linear decision boundary over one or two features; the score is accuracy on the labelled points.",
+      "source": "domain",
+      "check": {
+        "kind": "play"
+      }
+    },
+    {
+      "id": "R8",
+      "text": "Training-day score and new-day (held-out) score are shown separately so overfitting is visible.",
+      "source": "domain",
+      "check": {
+        "kind": "play"
+      }
+    },
+    {
+      "id": "R9",
+      "text": "A newcomer understands the goal and the first control (slope/intercept, boundary move) within one minute.",
+      "source": "user",
+      "assumed": true,
+      "check": {
+        "kind": "play"
+      }
+    },
+    {
+      "id": "R10",
+      "text": "Desktop browser with mouse and keyboard (classroom PC, interactive whiteboard).",
+      "source": "user",
+      "assumed": true,
+      "check": {
+        "kind": "play"
+      }
+    },
+    {
+      "id": "R11",
+      "text": "Korean as the default locale with English also shipped.",
+      "source": "user",
+      "assumed": true,
+      "check": {
+        "kind": "play"
+      }
+    },
+    {
+      "id": "R12",
+      "text": "Headless environment: an agent can improve its line/boundary choice to reduce new-day error over repeated play.",
+      "source": "user",
+      "assumed": true,
+      "check": {
+        "kind": "play"
+      }
+    },
+    {
+      "id": "R13",
+      "text": "Out of scope: deep learning, multi-class, 3+ feature regression, derivations, code-writing tasks, quiz-style Q&A.",
+      "source": "user",
+      "assumed": true,
+      "check": {
+        "kind": "play"
+      }
+    }
+  ],
+  "ruleSources": [
+    {
+      "id": "gml-linear-regression-loss",
+      "publisher": "Google for Developers — Machine Learning Crash Course",
+      "url": "https://developers.google.com/machine-learning/crash-course/linear-regression/loss",
+      "date": "2026-12-08",
+      "summary": "Defines loss for linear regression including mean squared error (MSE) as the average squared difference between predictions and labels.",
+      "scope": "public"
+    },
+    {
+      "id": "gml-classification-accuracy",
+      "publisher": "Google for Developers — Machine Learning Crash Course",
+      "url": "https://developers.google.com/machine-learning/crash-course/classification/accuracy-precision-recall",
+      "date": "2026-12-08",
+      "summary": "Defines accuracy for binary classification as the proportion of all classifications that were correct.",
+      "scope": "public"
+    },
+    {
+      "id": "gml-overfitting",
+      "publisher": "Google for Developers — Machine Learning Crash Course",
+      "url": "https://developers.google.com/machine-learning/crash-course/overfitting/overfitting",
+      "date": "2026-12-08",
+      "summary": "Explains overfitting as a model that matches the training set closely but fails to make correct predictions on new data, and the use of separate training and test sets.",
+      "scope": "public"
+    }
+  ]
+}
