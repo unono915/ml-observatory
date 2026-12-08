@@ -113,3 +113,30 @@ html[data-ga-state="playing"] [data-ga-flow-controls]::before { display: none; }
 .guide-list dd { margin: 0; }
 .coach[data-concept="on"] { font-weight: var(--ga-weight); }
 .controls .control.lesson { outline: 3px dashed var(--ga-accent); outline-offset: 2px; }
+
+/* Start briefing: goal first, then the situation, then each button with what it does. */
+html [data-ga-flow-controls] dialog.ga-panel.briefing { width: min(50rem, 94vw); max-height: 96dvh; text-align: start; }
+html [data-ga-flow-controls] dialog.briefing > p:not(.brief-goal) { margin-bottom: var(--ga-space-sm); }
+html [data-ga-flow-controls] dialog.briefing h2 { font-size: var(--ga-type-title); margin-bottom: var(--ga-space-xs); }
+.briefing .brief-goal { font-size: var(--ga-type-label); font-weight: var(--ga-weight); color: var(--ga-accent); margin-bottom: var(--ga-space-xs) !important; }
+.brief { display: grid; gap: var(--ga-space-xs); margin-bottom: var(--ga-space-md); }
+.brief p { margin: 0 !important; }
+.brief-rounds { font-variant-numeric: tabular-nums; opacity: .85; }
+.brief-story { line-height: 1.5; }
+.brief-stages { display: grid; grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr)); gap: var(--ga-space-sm); }
+.brief-stage { border: var(--ga-border) solid var(--ga-ink); padding: var(--ga-space-sm); background: color-mix(in srgb, var(--ga-surface) 70%, var(--ga-sky)); }
+.brief-head { display: flex; gap: var(--ga-space-sm); align-items: center; margin-bottom: var(--ga-space-xs); }
+.brief-head h3, .brief-common h3 { margin: 0 0 var(--ga-space-xs); font-size: var(--ga-type-readable); }
+.brief-sketch { flex: none; inline-size: 5.5rem; block-size: auto; }
+.brief-sketch .paper { fill: var(--ga-surface); stroke: var(--ga-ink); stroke-width: 1; }
+.brief-sketch .dot { fill: var(--ga-ink); }
+.brief-sketch .rain { fill: var(--ga-accent); }
+.brief-sketch .fit { stroke: var(--ga-accent); stroke-width: 2.4; }
+.brief-sketch .dashed { stroke-dasharray: 5 4; stroke: var(--ga-ink); }
+.brief-keys { display: grid; grid-template-columns: max-content 1fr; gap: var(--ga-space-xs) var(--ga-space-sm); margin: 0; align-items: center; }
+.brief-keys dd { margin: 0; }
+.brief-chip { display: inline-block; padding: 0 var(--ga-space-sm); border: var(--ga-border) solid var(--ga-ink); border-radius: var(--ga-radius-action); background: var(--ga-surface); font-weight: var(--ga-weight); white-space: nowrap; }
+.brief-common .brief-keys { grid-template-columns: max-content 1fr; }
+.brief-trap { border-left: 5px solid var(--ga-danger); padding-left: var(--ga-space-sm); font-weight: var(--ga-weight); }
+.brief-help { opacity: .85; }
+html [data-ga-flow-controls] dialog.briefing [data-ga-ui="start"] { background: var(--ga-accent); color: var(--ga-on-accent); font-size: var(--ga-type-label); min-inline-size: 12rem; font-weight: var(--ga-weight); }

@@ -25,6 +25,7 @@ let guideOpen = false;
 let palette;
 let revealAt = -10000;
 let feedback = null;
+let missesAt = -10000;
 let drag = null;
 let lastPaint = 0;
 let runs = 0;
@@ -134,8 +135,8 @@ function clsGeometry(R, s) {
   const [nx, ny] = meta.normalOf(R);
   const d = R.o * config.offsetStep;
   const cx = .5 + nx * d, cy = .5 + ny * d;
-  const tx = -ny, ty = nx;
-  return { nx, ny, cx, cy, tx, ty,
+  const tx = -ny, ty = nx, sign = meta.rainSign(R);
+  return { nx, ny, cx, cy, tx, ty, rx: nx * sign, ry: ny * sign,
     center: { px: s.sx(cx), py: s.sy(cy) },
     spin: { px: s.sx(cx + tx * .32), py: s.sy(cy + ty * .32) } };
 }
@@ -242,6 +243,12 @@ function paintPlot(now = 0) {
   const pulse = still ? 0 : (Math.sin(now / 420) + 1) / 2;
   const revealed = S.phase === 'reveal';
   const grow = revealed ? Math.min(1, still ? 1 : (now - revealAt) / 500) : 0;
+  // 'Show misses' rings the days the model gets wrong for a moment (held while still).
+  const ringing = still ? feedback?.key === 'waited' && feedback.round === S.round : now - missesAt < 2600;
+  const ring = (x, y) => {
+    ctx.strokeStyle = palette.danger; ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.arc(x, y, 13 + (still ? 0 : 3 * Math.sin((now - missesAt) / 110)), 0, Math.PI * 2); ctx.stroke();
+  };
   ctx.save(); ctx.beginPath(); ctx.rect(f.x0, f.y0, f.x1 - f.x0, f.y1 - f.y0); ctx.clip();
   ctx.translate(D.slide * 60, 0); ctx.globalAlpha = 1 - D.slide * .8;
   const base = ctx.globalAlpha;
@@ -272,6 +279,12 @@ function paintPlot(now = 0) {
     gaps(R.train, palette.mid);
     if (revealed) gaps(R.test, palette.danger);
     for (const [x, y] of R.train) dot(ctx, s.sx(x), s.sy(y), 6, palette.ink);
+    if (ringing) {
+      // In regression a miss is a day far from the line: ring the three largest gaps.
+      const pts = revealed ? [...R.train, ...R.test] : R.train;
+      [...pts].sort((p, q) => Math.abs(q[1] - fit(q[0])) - Math.abs(p[1] - fit(p[0])))
+        .slice(0, 3).forEach(([x, y]) => ring(s.sx(x), s.sy(y)));
+    }
     if (revealed) for (const [x, y] of R.test) dot(ctx, s.sx(x), s.sy(y), 7 * grow + .1, null, palette.danger, true);
     ctx.restore();
     if (!revealed && R.model === 'line' && status === 'playing') for (const h of regHandles(Rd, s)) handle(ctx, h.px, h.py, pulse);
@@ -295,7 +308,7 @@ function paintPlot(now = 0) {
       ctx.strokeStyle = palette.ink; ctx.lineWidth = 3;
       ctx.beginPath(); ctx.moveTo(s.sx(g.cx - g.tx * 2), s.sy(g.cy - g.ty * 2)); ctx.lineTo(s.sx(g.cx + g.tx * 2), s.sy(g.cy + g.ty * 2)); ctx.stroke();
       ctx.strokeStyle = palette.accent; ctx.lineWidth = 2.5;
-      ctx.beginPath(); ctx.moveTo(s.sx(g.cx), s.sy(g.cy)); ctx.lineTo(s.sx(g.cx + g.nx * .09), s.sy(g.cy + g.ny * .09)); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(s.sx(g.cx), s.sy(g.cy)); ctx.lineTo(s.sx(g.cx + g.rx * .09), s.sy(g.cy + g.ry * .09)); ctx.stroke();
       ctx.globalAlpha = base;
     }
     const mark = ([u, v, label], hollow) => {
@@ -308,6 +321,9 @@ function paintPlot(now = 0) {
     };
     for (const p of R.train) mark(p, false);
     if (revealed) for (const p of R.test) mark(p, true);
+    if (ringing) for (const p of revealed ? [...R.train, ...R.test] : R.train) {
+      if (meta.predictCls(R, p) !== p[2]) ring(s.sx(p[0]), s.sy(p[1]));
+    }
     ctx.restore();
     if (!revealed && R.model === 'line' && status === 'playing') { handle(ctx, g.center.px, g.center.py, pulse); handle(ctx, g.spin.px, g.spin.py, pulse); }
   }
@@ -447,8 +463,7 @@ function controls(legal, R, S) {
     };
     return button;
   });
-  const status = node('p', S.phase === 'tune' ? t('movesLeft', { n: budgetLeft, max: config.roundBudget })
-    : t('waitsLeft', { n: config.revealWaits - (S.waits || 0) }), 'moves-left');
+  const status = node('p', S.phase === 'tune' ? t('movesLeft', { n: budgetLeft, max: config.roundBudget }) : '', 'moves-left');
   status.setAttribute('role', 'status');
   at('controls').replaceChildren(...buttons, status);
 }
@@ -484,7 +499,7 @@ function guidePanel(R) {
   const reg = R.kind === 'reg';
   const rows = (reg ? [['guide.slope', 'why.slope'], ['guide.icept', 'why.icept']]
     : [['guide.turn', 'why.turn'], ['guide.shift', 'why.shift']]).concat([
-    ['act.toCurve', 'why.model'], ['act.toLine', 'why.line'], ['act.commit', 'why.commit'], ['act.next', 'why.next'],
+    ['act.toCurve', 'why.model'], ['act.toLine', 'why.line'], ['act.commit', 'why.commit'], ['act.wait', 'why.wait'], ['act.next', 'why.next'],
     [reg ? 'trainReg' : 'trainCls', reg ? 'guide.trainReg' : 'guide.trainCls'], [reg ? 'testReg' : 'testCls', 'guide.test']]);
   content('guide-title', t('guide.title'));
   content('guide-close', t('guide.close'));
@@ -493,6 +508,74 @@ function guidePanel(R) {
   if (list.dataset.signature === signature) return;
   list.dataset.signature = signature;
   list.replaceChildren(...rows.flatMap(([term, why]) => [node('dt', t(term)), node('dd', t(why))]));
+}
+
+// ---------------- start briefing ----------------
+// The kernel's start dialog gets the mission first: the goal, the situation, and what every button does.
+const SVG = 'http://www.w3.org/2000/svg';
+function sketch(kind) {
+  const svg = document.createElementNS(SVG, 'svg');
+  svg.setAttribute('viewBox', '0 0 120 72');
+  svg.setAttribute('aria-hidden', 'true');
+  svg.classList.add('brief-sketch');
+  const add = (tag, attrs) => {
+    const el = document.createElementNS(SVG, tag);
+    for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
+    svg.append(el);
+  };
+  add('rect', { x: 1, y: 1, width: 118, height: 70, class: 'paper' });
+  if (kind === 'reg') {
+    for (const [x, y] of [[14, 58], [28, 50], [40, 46], [54, 38], [66, 36], [80, 26], [94, 22], [106, 14]]) add('circle', { cx: x, cy: y, r: 3.4, class: 'dot' });
+    add('line', { x1: 6, y1: 64, x2: 114, y2: 10, class: 'fit' });
+  } else {
+    add('line', { x1: 20, y1: 68, x2: 100, y2: 4, class: 'fit dashed' });
+    for (const [x, y] of [[16, 14], [30, 26], [44, 10], [26, 44], [56, 20]]) add('path', { d: `M${x} ${y - 4}l4 7h-8z`, class: 'rain' });
+    for (const [x, y] of [[72, 56], [86, 40], [100, 58], [96, 26], [64, 64]]) add('circle', { cx: x, cy: y, r: 3.4, class: 'dot' });
+  }
+  return svg;
+}
+
+function briefing() {
+  const start = document.querySelector('[data-ga-flow-controls] [data-ga-ui="start"]');
+  const panel = start?.closest('dialog');
+  if (!panel) return;
+  panel.classList.add('briefing');
+  panel.querySelector('h2 + p')?.classList.add('brief-goal');
+  let box = panel.querySelector('.brief');
+  if (box?.dataset.lang === lang) return;
+  if (!box) {
+    box = node('div', undefined, 'brief');
+    panel.querySelector('h2 + p').after(box);
+  }
+  box.dataset.lang = lang;
+  const chip = (text) => node('span', text, 'brief-chip');
+  const list = (rows) => {
+    const dl = node('dl', undefined, 'brief-keys');
+    for (const [label, what] of rows) {
+      const dt = node('dt'); dt.append(chip(label));
+      dl.append(dt, node('dd', what));
+    }
+    return dl;
+  };
+  const stage = (kind, rows) => {
+    const card = node('section', undefined, 'brief-stage');
+    const head = node('div', undefined, 'brief-head');
+    const words = node('div');
+    words.append(node('h3', t(`brief.${kind}.title`)), node('p', t(`brief.${kind}.what`)));
+    head.append(sketch(kind), words);
+    card.append(head, list(rows));
+    return card;
+  };
+  const stages = node('div', undefined, 'brief-stages');
+  stages.append(
+    stage('reg', [[t('guide.slope'), t('brief.slope')], [t('guide.icept'), t('brief.icept')]]),
+    stage('cls', [[t('guide.turn'), t('brief.turn')], [t('guide.shift'), t('brief.shift')]]));
+  const common = node('section', undefined, 'brief-stage brief-common');
+  common.append(node('h3', t('brief.common')),
+    list([[t('act.commit'), t('brief.commit')], [t('act.toCurve'), t('brief.model')], [t('act.wait'), t('why.wait')],
+      [t('act.next'), t('brief.next')]]));
+  box.replaceChildren(node('p', t('brief.rounds'), 'brief-rounds'), node('p', t('brief.story'), 'brief-story'),
+    stages, common, node('p', t('brief.trap'), 'brief-trap'), node('p', t('brief.help'), 'brief-help'));
 }
 
 function scoresPanel(R, S) {
@@ -610,6 +693,7 @@ function draw() {
   at('guide-dialog').hidden = !(paused && guideOpen);
   content('guide', t('guide'));
   guidePanel(R);
+  briefing();
   showEnd(status, S);
   paintPlot(playTime());
 }
@@ -642,6 +726,8 @@ kernel.on((kind, action) => {
     feedback = { round: S.round, key: ev.better ? (reg ? 'better.reg' : 'better.cls') : ev.worse ? (reg ? 'worse.reg' : 'worse.cls') : 'same',
       tone: ev.better ? 'success' : ev.worse ? 'danger' : 'neutral' };
   } else if (action.id === 'wait') {
+    // The do-nothing move changes no setting; it rings the days the model currently gets wrong.
+    missesAt = playTime();
     feedback = { round: S.round, key: 'waited', tone: 'neutral' };
   } else feedback = null;
   draw();

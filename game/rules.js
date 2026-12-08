@@ -81,9 +81,20 @@
     const th = (R.a * config.angleStep) * Math.PI / 180;
     return [Math.cos(th), Math.sin(th)];
   }
-  function lineSide(R, p) {
+  function rawSide(R, p) {
     const [nx, ny] = normalOf(R);
     return (p[0] - 0.5) * nx + (p[1] - 0.5) * ny - R.o * config.offsetStep > 0 ? 1 : 0;
+  }
+  // The player places the boundary; which side means rain is learned from the training days,
+  // as a fitted classifier would. A clean split can never score 0%, and new days are judged
+  // with the side chosen from the training days alone.
+  function rainSign(R) {
+    const right = R.train.filter((p) => rawSide(R, p) === p[2]).length;
+    return right * 2 < R.train.length ? -1 : 1;
+  }
+  function lineSide(R, p) {
+    const side = rawSide(R, p);
+    return rainSign(R) < 0 ? 1 - side : side;
   }
   function nearest(R, p) {
     let best = 0, dist = Infinity;
@@ -156,8 +167,9 @@
     }
     if (R.model !== 'line') return 100 * clamp((accuracy(R, R.train) - 0.5) / 0.4, 0, 1);
     const [nx, ny] = normalOf(R);
+    const sign = rainSign(R);
     const soft = R.train.reduce((sum, p) => {
-      const d = (p[0] - 0.5) * nx + (p[1] - 0.5) * ny - R.o * config.offsetStep;
+      const d = sign * ((p[0] - 0.5) * nx + (p[1] - 0.5) * ny - R.o * config.offsetStep);
       return sum + 1 / (1 + Math.exp(-12 * d * (p[2] ? 1 : -1)));
     }, 0) / R.train.length;
     return 100 * clamp((soft - 0.5) / 0.4, 0, 1);
@@ -229,7 +241,7 @@
   function rules() {
     return {
       config,
-      meta: { predictReg, predictCls, lineAt, curveAt, lineSide, normalOf, trainScore, mse, accuracy, ols, current },
+      meta: { predictReg, predictCls, lineAt, curveAt, lineSide, normalOf, rainSign, trainScore, mse, accuracy, ols, current },
       init(seed, tools) {
         const S = {};
         setupRun(S, tools, config.browserTier);
